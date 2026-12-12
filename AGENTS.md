@@ -89,6 +89,29 @@ selection. Keep them accurate for any selection: name only commands the
 rendered `Makefile` provides, point to the generated `README.md` for the
 chosen adapters, and keep their commit workflow aligned with this guide.
 
+### Dependency updates
+
+README's dependency versions table lists where each pin lives. To refresh
+them:
+
+1. Generate at least one project for every framework, database, queue, and
+   search choice. In each, run `go list -m -u all` and `govulncheck ./...`.
+2. Raise shared modules and their transitive minimums in `go.mod.tmpl`, and
+   selection-only modules in `configureGoMod`. Some `configureGoMod` pins exist
+   only to clear advisories (quic-go for gin, OpenTelemetry for
+   Elasticsearch). Drop such a pin once upstream requires a fixed version, and
+   keep the matrix test's presence checks in step.
+3. Change a container image in the Compose renderer, the generated workflow,
+   and generator CI in the same commit. Read the release notes for a major
+   version: PostgreSQL 18, for example, moved its data directory and needed a
+   new Compose volume path.
+4. Generated projects must pass `go test`, `go vet`, `golangci-lint`, and
+   `govulncheck` at the versions the generated workflow pins. For a database,
+   queue, or search image upgrade, also run the integration tests against real
+   containers.
+5. When existing Generated Projects need manual steps to follow an upgrade,
+   document them in README.
+
 ## Commit workflow
 
 Use concise, imperative Conventional Commit subjects in the form

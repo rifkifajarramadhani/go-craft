@@ -44,9 +44,23 @@ Generation happens in a staging directory. Source is formatted before the destin
 
 Each project also gets a GitHub Actions `quality` workflow: unit, race, vet, lint, vulnerability, and Docker build checks, plus integration jobs only for selections that ship integration tests (MySQL, the PostgreSQL database queue, and Elasticsearch).
 
+Generated projects target Go 1.27 and run their Compose and CI services on MySQL 9.7 LTS, PostgreSQL 18, Redis 8.12, Elasticsearch 9.6, and Mailpit, with production images on Alpine 3.25.
+
 ## Template maintenance
 
 `go-craft` owns and maintains its embedded base template (`internal/scaffold/_assets/template`) and composable adapter overlays (`internal/scaffold/_assets/overlays`) directly in this repository, so `go-craft new` performs no template downloads.
+
+### Dependency versions
+
+| Pin | Location |
+| --- | --- |
+| Go toolchain | `go.mod`, `internal/scaffold/_assets/template/go.mod.tmpl`, `.github/workflows/`, `GO_VERSION` in `internal/scaffold/workflow.go`, and the Dockerfile build image in `internal/scaffold/project_files.go` |
+| Shared Go modules and their minimum versions | `internal/scaffold/_assets/template/go.mod.tmpl` |
+| Go modules for one selection | `configureGoMod` in `internal/scaffold/scaffold.go` |
+| Container images | Compose services and Dockerfile in `project_files.go`, generated integration services in `workflow.go`, and generator CI in `.github/workflows/ci.yml` |
+| golangci-lint, govulncheck, golang-migrate, Air, and GitHub Actions | `workflow.go`, `project_files.go`, and `.github/workflows/` |
+
+See [AGENTS.md](AGENTS.md#dependency-updates) for the update procedure.
 
 ### Upgrading existing projects to Elasticsearch 9
 
