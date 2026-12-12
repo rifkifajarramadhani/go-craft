@@ -99,7 +99,7 @@ const integrationSetupSteps = `    steps:
 const mysqlIntegrationServices = `    runs-on: ubuntu-latest
     services:
       mysql:
-        image: mysql:8.4
+        image: mysql:9.7
         env:
           MYSQL_ROOT_PASSWORD: test-password
           MYSQL_DATABASE: db_name

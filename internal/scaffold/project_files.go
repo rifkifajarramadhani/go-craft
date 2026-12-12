@@ -376,7 +376,7 @@ The project keeps domain and application logic independent from transport and pe
 }
 
 const mysqlService = `  db:
-    image: mysql:8.4
+    image: mysql:9.7
     environment:
       MYSQL_ROOT_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD must be set in .env}
       MYSQL_DATABASE: db_name
