@@ -265,11 +265,14 @@ func configureGoMod(destination string, options Options) error {
 		}
 	}
 
-	if err := file.DropRequire("github.com/elastic/go-elasticsearch/v8"); err != nil {
+	if err := file.DropRequire("github.com/elastic/go-elasticsearch/v9"); err != nil {
 		return fmt.Errorf("drop search dependency: %w", err)
 	}
 	if options.Search == "elasticsearch" {
-		if err := file.AddRequire("github.com/elastic/go-elasticsearch/v8", "v8.19.7"); err != nil {
+		if err = file.AddRequire("github.com/elastic/go-elasticsearch/v9", "v9.6.0"); err == nil {
+			err = file.AddRequire("go.opentelemetry.io/otel", "v1.48.0")
+		}
+		if err != nil {
 			return fmt.Errorf("add Elasticsearch dependency: %w", err)
 		}
 	}

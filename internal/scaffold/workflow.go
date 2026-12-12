@@ -148,7 +148,7 @@ const searchIntegrationJob = `  search-integration:
     runs-on: ubuntu-latest
     services:
       elasticsearch:
-        image: docker.elastic.co/elasticsearch/elasticsearch:8.19.25
+        image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
         env:
           discovery.type: single-node
           xpack.security.enabled: "false"

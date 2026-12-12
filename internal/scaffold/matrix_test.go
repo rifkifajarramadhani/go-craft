@@ -128,8 +128,11 @@ func assertSelection(t *testing.T, destination string, options Options) {
 	if (elasticsearchErr == nil) != elasticsearchSelected {
 		t.Errorf("Elasticsearch adapter presence does not match %q", options.Search)
 	}
-	if strings.Contains(goMod, "github.com/elastic/go-elasticsearch/v8") != elasticsearchSelected {
+	if strings.Contains(goMod, "github.com/elastic/go-elasticsearch/v9") != elasticsearchSelected {
 		t.Errorf("Elasticsearch dependency presence does not match %q", options.Search)
+	}
+	if strings.Contains(goMod, "go.opentelemetry.io/otel ") != elasticsearchSelected {
+		t.Errorf("OpenTelemetry floor presence does not match %q", options.Search)
 	}
 	queueMigration := filepath.Join(destination, "internal/adapter", options.Database, "migrations", "000003_create_queue_tables.up.sql")
 	_, migrationErr := os.Stat(queueMigration)

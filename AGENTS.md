@@ -8,7 +8,8 @@ HTTP framework, database, queue, search, and scheduler adapters.
 Use these documents as the sources of truth:
 
 - [README.md](README.md): install, CLI options, module resolution, embedded
-  template ownership, planned dependency migrations, and verification.
+  template ownership, upgrade notes for existing Generated Projects, and
+  verification.
 - The [starter AGENTS.md](internal/scaffold/_assets/template/AGENTS.md) and
   [starter CLAUDE.md](internal/scaffold/_assets/template/CLAUDE.md): the agent
   guides that ship to every Generated Project.

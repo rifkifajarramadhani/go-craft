@@ -8,7 +8,8 @@ import (
 	"time"
 
 	"__GO_CRAFT_MODULE__/internal/config"
-	elasticsearch "github.com/elastic/go-elasticsearch/v8"
+	"github.com/elastic/elastic-transport-go/v8/elastictransport"
+	elasticsearch "github.com/elastic/go-elasticsearch/v9"
 )
 
 // Open creates an official Elasticsearch client and verifies cluster availability.
@@ -26,16 +27,14 @@ func Open(ctx context.Context, cfg config.ElasticsearchConfig) (*elasticsearch.C
 }
 
 func newClient(cfg config.ElasticsearchConfig) (*elasticsearch.Client, error) {
-	return elasticsearch.NewClient(elasticsearch.Config{
-		Addresses:     []string{cfg.URL},
-		Username:      cfg.Username,
-		Password:      cfg.Password,
-		RetryOnStatus: []int{429, 502, 503, 504},
-		MaxRetries:    5,
-		RetryBackoff: func(attempt int) time.Duration {
+	return elasticsearch.New(
+		elasticsearch.WithAddresses(cfg.URL),
+		elasticsearch.WithBasicAuth(cfg.Username, cfg.Password),
+		elasticsearch.WithRetry(5, 429, 502, 503, 504),
+		elasticsearch.WithTransportOptions(elastictransport.WithRetryBackoff(func(attempt int) time.Duration {
 			return time.Duration(attempt+1) * 100 * time.Millisecond
-		},
-	})
+		})),
+	)
 }
 
 // Check verifies that Elasticsearch accepts an Info request using the supplied context.

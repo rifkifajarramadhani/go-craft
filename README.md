@@ -48,21 +48,33 @@ Each project also gets a GitHub Actions `quality` workflow: unit, race, vet, lin
 
 `go-craft` owns and maintains its embedded base template (`internal/scaffold/_assets/template`) and composable adapter overlays (`internal/scaffold/_assets/overlays`) directly in this repository, so `go-craft new` performs no template downloads.
 
-### Elasticsearch 9.x migration
+### Upgrading existing projects to Elasticsearch 9
 
-Migrate the search adapter before Elasticsearch 8.x maintenance ends on
-January 15, 2027. [Elastic lifecycle dates](https://www.elastic.co/support/eol)
+New projects use Elasticsearch 9.6 and `github.com/elastic/go-elasticsearch/v9`.
+Projects generated with the 8.x adapter should upgrade before Elasticsearch 8.x
+maintenance ends on January 15, 2027.
+[Elastic lifecycle dates](https://www.elastic.co/support/eol)
+
+Upgrade the server before the client: the 8.x client works with a 9.x server in
+REST compatibility mode, but the 9.x client supports only 9.x servers.
 
 1. Bring a staging cluster to the latest 8.19 patch. Take a snapshot and
    verify that it restores to an 8.19 cluster. Resolve Upgrade Assistant
    blockers, including any indices that need reindexing.
    [Elastic upgrade preparation](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)
-2. Test the 8.x Go client against a supported 9.x server in REST compatibility
-   mode. Run the adapter integration tests before and after switching to the
-   9.x Go client.
+2. Upgrade the cluster to 9.x. Run the service with
+   `ELASTIC_CLIENT_APIVERSIONING=true` so the 8.x client sends REST
+   compatibility headers, and run the adapter integration tests against it.
    [Elastic REST compatibility](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/compatibility)
-3. Update the generated Compose image, the Go client, and the CI integration
-   image together. Document the upgrade steps for existing generated projects.
+3. Switch the adapter to the 9.x client: change the import path to
+   `github.com/elastic/go-elasticsearch/v9`, replace the deprecated
+   `elasticsearch.NewClient(elasticsearch.Config{...})` with `elasticsearch.New`
+   and its `With...` options, then run `go get
+   github.com/elastic/go-elasticsearch/v9@v9.6.0 && go mod tidy`. Compare with
+   `internal/adapter/elasticsearch/client.go` in a newly generated project.
+4. Update the Compose and CI integration images to
+   `docker.elastic.co/elasticsearch/elasticsearch:9.6.0` in the same change,
+   then remove the compatibility variable.
 
 ## Verification
 

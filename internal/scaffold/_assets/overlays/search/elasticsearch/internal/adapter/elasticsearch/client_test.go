@@ -11,7 +11,8 @@ import (
 	"testing"
 
 	"__GO_CRAFT_MODULE__/internal/config"
-	elasticsearch "github.com/elastic/go-elasticsearch/v8"
+	"github.com/elastic/elastic-transport-go/v8/elastictransport"
+	elasticsearch "github.com/elastic/go-elasticsearch/v9"
 )
 
 func TestOpenChecksClusterAndSendsBasicAuth(t *testing.T) {
@@ -22,7 +23,7 @@ func TestOpenChecksClusterAndSendsBasicAuth(t *testing.T) {
 		}
 
 		writer.Header().Set("X-Elastic-Product", "Elasticsearch")
-		_, _ = io.WriteString(writer, `{"version":{"number":"8.19.25"}}`)
+		_, _ = io.WriteString(writer, `{"version":{"number":"9.6.0"}}`)
 	}))
 	defer server.Close()
 
@@ -78,13 +79,13 @@ func TestOpenRetriesTransientStatuses(t *testing.T) {
 func TestCheckClosesResponseBody(t *testing.T) {
 	body := &trackingBody{Reader: strings.NewReader(`{}`)}
 
-	client, err := elasticsearch.NewClient(elasticsearch.Config{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+	client, err := elasticsearch.New(elasticsearch.WithTransportOptions(elastictransport.WithTransport(roundTripFunc(func(*http.Request) (*http.Response, error) {
 		return &http.Response{
 			StatusCode: http.StatusOK,
 			Header:     http.Header{"X-Elastic-Product": []string{"Elasticsearch"}},
 			Body:       body,
 		}, nil
-	})})
+	}))))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,10 +100,10 @@ func TestCheckClosesResponseBody(t *testing.T) {
 }
 
 func TestCheckHonorsContextCancellation(t *testing.T) {
-	client, err := elasticsearch.NewClient(elasticsearch.Config{Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+	client, err := elasticsearch.New(elasticsearch.WithTransportOptions(elastictransport.WithTransport(roundTripFunc(func(request *http.Request) (*http.Response, error) {
 		<-request.Context().Done()
 		return nil, request.Context().Err()
-	})})
+	}))))
 	if err != nil {
 		t.Fatal(err)
 	}
