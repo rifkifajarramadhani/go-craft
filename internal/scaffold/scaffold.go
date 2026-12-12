@@ -523,8 +523,10 @@ func copyTree(root, destination string, options Options) error {
 }
 
 func ignored(relative string) bool {
-	first := strings.Split(filepath.ToSlash(relative), "/")[0]
-	return oneOf(first, ".git", ".env", "dist", "logs", "app")
+	slashed := filepath.ToSlash(relative)
+	first := strings.Split(slashed, "/")[0]
+
+	return oneOf(first, ".git", ".env", "dist", "logs", "app", "tmp") || slashed == ".claude/settings.local.json"
 }
 
 func render(data []byte, options Options) []byte {
