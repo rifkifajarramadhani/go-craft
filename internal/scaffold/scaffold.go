@@ -224,10 +224,10 @@ func configureGoMod(destination string, options Options) error {
 		err = file.AddRequire("github.com/gofiber/fiber/v3", "v3.7.0")
 	case "gin":
 		if err = file.AddRequire("github.com/gin-gonic/gin", "v1.12.0"); err == nil {
-			err = file.AddRequire("github.com/quic-go/quic-go", "v0.59.1")
+			err = file.AddRequire("github.com/quic-go/quic-go", "v0.66.0")
 		}
 	case "echo":
-		err = file.AddRequire("github.com/labstack/echo/v5", "v5.4.7")
+		err = file.AddRequire("github.com/labstack/echo/v5", "v5.5.0")
 	}
 	if err != nil {
 		return fmt.Errorf("add selected framework dependency: %w", err)
@@ -244,7 +244,7 @@ func configureGoMod(destination string, options Options) error {
 
 	switch options.Database {
 	case "mysql":
-		if err = file.AddRequire("github.com/go-sql-driver/mysql", "v1.10.0"); err == nil {
+		if err = file.AddRequire("github.com/go-sql-driver/mysql", "v1.11.0"); err == nil {
 			err = file.AddRequire("gorm.io/driver/mysql", "v1.6.0")
 		}
 	case "postgres":
