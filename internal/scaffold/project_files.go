@@ -51,16 +51,44 @@ ELASTICSEARCH_PASSWORD=
 	return value
 }
 
+// databaseConnection holds a database selection's default connection
+// settings. config.yaml, the Makefile, and the Compose file all render from it
+// so `make migrate` reaches the database the application uses.
+type databaseConnection struct {
+	host string
+	port int
+	user string
+	name string
+}
+
+func databaseDefaults(database string) databaseConnection {
+	switch database {
+	case "postgres":
+		return databaseConnection{host: "db", port: 5432, user: "postgres", name: "db_name"}
+	case "sqlite":
+		return databaseConnection{host: "local", port: 1, user: "sqlite", name: "data/app.db"}
+	default:
+		return databaseConnection{host: "db", port: 3306, user: "root", name: "db_name"}
+	}
+}
+
 func makefile(options Options) string {
+	defaults := databaseDefaults(options.Database)
+	connection := fmt.Sprintf("DATABASE_USER ?= %s\nDATABASE_NAME ?= %s\n", defaults.user, defaults.name)
 	databaseURL := "mysql://$(DATABASE_USER):$(DATABASE_PASSWORD)@tcp(db:3306)/$(DATABASE_NAME)"
 	migrationTag := "mysql"
+	migrate := "\tdocker compose exec server migrate -database '$(DATABASE_URL)' -path $(MIGRATIONS) $(args)\n"
 	switch options.Database {
 	case "postgres":
 		databaseURL = "postgres://$(DATABASE_USER):$(DATABASE_PASSWORD)@db:5432/$(DATABASE_NAME)?sslmode=disable"
 		migrationTag = "postgres"
 	case "sqlite":
+		connection = fmt.Sprintf("DATABASE_NAME ?= %s\n", defaults.name)
 		databaseURL = "sqlite://$(DATABASE_NAME)"
 		migrationTag = "sqlite"
+		// The server creates the directory at startup, but migrations may run
+		// before it does.
+		migrate = "\tdocker compose exec server mkdir -p $(dir $(DATABASE_NAME))\n" + migrate
 	}
 
 	roles := "\nrun-server:\n\tgo run ./cmd/app serve\n"
@@ -74,9 +102,7 @@ func makefile(options Options) string {
 	return fmt.Sprintf(`-include .env
 export
 
-DATABASE_USER ?= root
-DATABASE_NAME ?= db_name
-export DATABASE_URL ?= %s
+%sexport DATABASE_URL ?= %s
 
 MIGRATIONS := internal/adapter/%s/migrations
 MIGRATE_TAG := %s
@@ -90,8 +116,7 @@ migrate-create:
 	docker compose exec server migrate create -ext sql -dir $(MIGRATIONS) -seq $(name)
 
 migrate:
-	docker compose exec server migrate -database '$(DATABASE_URL)' -path $(MIGRATIONS) $(args)
-
+%s
 fmt:
 	goimports -w .
 	gofmt -w .
@@ -116,7 +141,7 @@ vuln:
 	govulncheck ./...
 
 check: fmt-check vet lint test test-race
-`, databaseURL, options.Database, migrationTag, roles)
+`, connection, databaseURL, options.Database, migrationTag, roles, migrate)
 }
 
 func dockerfile(options Options) string {
@@ -156,13 +181,9 @@ CMD ["app", "serve"]
 }
 
 func configuration(options Options) string {
-	database := "  host: db\n  port: 3306\n  user: root\n  password: \"\"\n  name: db_name"
-	switch options.Database {
-	case "postgres":
-		database = "  host: db\n  port: 5432\n  user: postgres\n  password: \"\"\n  name: db_name"
-	case "sqlite":
-		database = "  host: local\n  port: 1\n  user: sqlite\n  password: \"\"\n  name: data/app.db"
-	}
+	defaults := databaseDefaults(options.Database)
+	database := fmt.Sprintf("  host: %s\n  port: %d\n  user: %s\n  password: \"\"\n  name: %s",
+		defaults.host, defaults.port, defaults.user, defaults.name)
 
 	redis := ""
 	if options.Queue == "redis" {
@@ -252,7 +273,7 @@ func compose(options Options) string {
 		databaseService = postgresService
 	case "sqlite":
 		depends = ""
-		environment = "      DATABASE_NAME: data/app.db\n"
+		environment = "      DATABASE_NAME: " + databaseDefaults(options.Database).name + "\n"
 	}
 
 	redisDependency := ""
