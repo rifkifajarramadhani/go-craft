@@ -15,6 +15,8 @@ func configureProjectFiles(destination string, options Options) error {
 		"docker-compose.yml":  compose(options),
 		"configs/config.yaml": configuration(options),
 		"README.md":           readme(options),
+
+		".github/workflows/quality.yml": qualityWorkflow(options),
 	}
 	for relative, content := range files {
 		path := filepath.Join(destination, relative)

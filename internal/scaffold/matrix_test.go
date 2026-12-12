@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -157,6 +158,8 @@ func assertSelection(t *testing.T, destination string, options Options) {
 		}
 	}
 
+	assertWorkflowTargetsExist(t, destination, options)
+
 	config := readGenerated(t, destination, "configs/config.yaml")
 	compose := readGenerated(t, destination, "docker-compose.yml")
 	environment := readGenerated(t, destination, ".env.example")
@@ -168,6 +171,36 @@ func assertSelection(t *testing.T, destination string, options Options) {
 		} else if elasticsearchSelected {
 			t.Errorf("%s does not contain selected Elasticsearch configuration", name)
 		}
+	}
+}
+
+var workflowPathPattern = regexp.MustCompile(`(?:-path |go test \./)([\w./-]+)`)
+
+func assertWorkflowTargetsExist(t *testing.T, destination string, options Options) {
+	t.Helper()
+
+	workflow := readGenerated(t, destination, ".github/workflows/quality.yml")
+	if strings.Contains(workflow, "architecture-rework") {
+		t.Error("workflow triggers on a Template Source branch")
+	}
+
+	for _, match := range workflowPathPattern.FindAllStringSubmatch(workflow, -1) {
+		target := match[1]
+		if target == "..." {
+			continue
+		}
+
+		if _, err := os.Stat(filepath.Join(destination, target)); err != nil {
+			t.Errorf("workflow references missing path %s", target)
+		}
+	}
+
+	wantDatabaseJob := options.Database == "mysql" || (options.Database == "postgres" && options.Queue == "database")
+	if strings.Contains(workflow, "database-integration:") != wantDatabaseJob {
+		t.Errorf("database integration job presence does not match %s/%s", options.Database, options.Queue)
+	}
+	if strings.Contains(workflow, "search-integration:") != (options.Search == "elasticsearch") {
+		t.Errorf("search integration job presence does not match %q", options.Search)
 	}
 }
 

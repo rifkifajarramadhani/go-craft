@@ -42,6 +42,8 @@ Shell completions and version information are available through `go-craft comple
 
 Generation happens in a staging directory. Source is formatted before the destination becomes visible, then `go mod tidy` runs in the finished project. If tidy fails, the project remains intact and the CLI prints the recovery command.
 
+Each project also gets a GitHub Actions `quality` workflow: unit, race, vet, lint, vulnerability, and Docker build checks, plus integration jobs only for selections that ship integration tests (MySQL, the PostgreSQL database queue, and Elasticsearch).
+
 ## Template maintenance
 
 In the starter repository, `make template-pack` produces a deterministic, versioned tarball and SHA-256 file. In this repository, `make update-template` verifies that checksum before replacing the embedded snapshot. `go-craft new` performs no template downloads.
