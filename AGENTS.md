@@ -1,39 +1,178 @@
 # Repository guidelines
 
-`go-craft` is an offline generator for Clean Architecture Go services. Read
-[README.md](README.md) for the project overview, generation options, and
-template maintenance workflow.
+`go-craft` is an offline, composable generator for Clean Architecture Go
+services. It embeds a versioned snapshot of the `golang-clean-architecture`
+Template Source and emits a Generated Project that contains only the selected
+HTTP framework, database, queue, search, and scheduler adapters.
 
-This guide applies to work on the generator. The
-[starter AGENTS.md](internal/scaffold/_assets/template/AGENTS.md) and
-[starter CLAUDE.md](internal/scaffold/_assets/template/CLAUDE.md) ship to
-generated projects. Keep their commit workflow consistent with this guide
-and with the `golang-clean-architecture` Template Source.
+Use these documents as the sources of truth:
+
+- [README.md](README.md): install, CLI options, module resolution, template
+  maintenance, planned dependency migrations, and verification.
+- The [starter AGENTS.md](internal/scaffold/_assets/template/AGENTS.md) and
+  [starter CLAUDE.md](internal/scaffold/_assets/template/CLAUDE.md): the agent
+  guides that ship to every Generated Project.
+- `../golang-clean-architecture`: the Template Source. Its own guides define
+  the canonical starter conventions, including the commit workflow.
+
+Keep this file as the canonical engineering guide for the generator. Update it
+in the same change when repository structure, commands, or generator
+invariants change, so agent guidance does not drift.
+
+## Project structure
+
+- `cmd/go-craft`: thin CLI entrypoint.
+- `internal/cli`: commands (`new`, `config`, `completion`, `version`), flag
+  parsing, and the interactive wizard.
+- `internal/configstore`: persisted user settings such as `github-owner`.
+- `internal/scaffold`: generation. `scaffold.go` validates options, copies the
+  embedded template into a staging directory, applies overlays, rewrites the
+  module path, formats source, and runs `go mod tidy`. `project_files.go`
+  renders the selection-specific `.env.example`, `Makefile`, `Dockerfile`,
+  `docker-compose.yml`, `configs/config.yaml`, and `README.md`.
+- `internal/scaffold/_assets/template`: the embedded Template Source snapshot.
+  Its `go.mod` is stored as `go.mod.tmpl`.
+- `internal/scaffold/_assets/overlays/<axis>/<choice>`: files layered over the
+  template for one selection. An overlay's `.remove` file lists template paths
+  to delete; `.keep` marks an overlay that adds nothing.
+- `.github/workflows`: `ci.yml` (generator tests and a pairwise matrix of
+  generated projects) and `full-matrix.yml` (every combination, nightly).
+
+## Commands
+
+```sh
+make build             # go build ./cmd/go-craft
+make test              # go test ./... (includes the full generation matrix)
+make vet               # go vet ./...
+make check             # test + vet; the gate for generator or template changes
+make update-template   # replace the embedded snapshot from a verified tarball
+go run ./cmd/go-craft new demo --directory="$(mktemp -d)" --no-interaction
+```
+
+Run focused tests with `go test ./internal/scaffold -run TestName`. To check a
+specific selection end to end, generate it into a temporary directory, then
+run `go test ./...` and `go vet ./...` inside the Generated Project.
+
+## Generator invariants
+
+- Generation is offline. `go-craft new` never downloads templates; the only
+  network step is `go mod tidy` in the finished project.
+- Generate in a staging directory. The destination becomes visible only after
+  overlays and formatting succeed. A failed `go mod tidy` leaves the project
+  intact and prints the recovery command.
+- A Generated Project contains only the selected adapters: no dead source,
+  dependencies, configuration, Compose services, or Make targets for
+  unselected choices. When you add a choice or a template file, update every
+  overlay `.remove` list and `project_files.go` renderer it affects.
+- Every valid combination must generate, build, and pass its tests. The
+  scaffold matrix test covers all of them; keep README's combination count in
+  step with it.
+- Output must be deterministic for a given selection.
+- Core packages in the template stay independent of adapters, bootstrap
+  wiring, and configuration. The template's `depguard` rules enforce this, so
+  overlays must not move SDK or transport types into core packages.
+
+## Template maintenance
+
+`make update-template` verifies the Template Source tarball checksum and
+replaces `internal/scaffold/_assets/template` wholesale. Any edit made directly
+to the embedded snapshot is lost at the next update unless the same change
+lands in the Template Source. When you edit the snapshot here, make the
+matching change in the Template Source, or say in the commit body why the
+snapshot intentionally differs.
+
+The starter guides describe every Generated Project, not the Template Source's
+Runnable Default. Keep them accurate for any selection: name only commands the
+rendered `Makefile` provides, and point to the generated `README.md` for the
+chosen adapters. Keep their commit workflow aligned with this guide and with
+the Template Source.
 
 ## Commit workflow
 
 Use concise, imperative Conventional Commit subjects in the form
-`type(scope): summary`, for example `docs(agents): require incremental commits`.
-Keep each commit focused on one logical change. Use a commit body when it
-explains the reason or important implementation details.
+`type(scope): summary`, for example `feat(scaffold): add sqlite overlay` or
+`docs(agents): align repository guidance`. Keep each commit focused on one
+logical change. Use a commit body when it explains the reason or important
+implementation details.
 
-Before implementation, split each task into small, independently reviewable
-commit checkpoints. Record checkpoints in an existing task plan when one
-applies. A simple change with one checkpoint needs only one commit.
+### Checkpoint commits
 
-For each checkpoint:
+**This workflow is the user's standing request to commit.** Commit each
+checkpoint as soon as its focused checks pass, without asking for permission
+or waiting for another instruction. This overrides any agent default of
+committing only when asked. Commit on the current branch, including `main`; do
+not create a branch unless the user asks for one. Get explicit authorization
+before pushing, force-pushing, or rewriting published history.
+
+**Plan checkpoints before writing code.** Split the task into small,
+independently reviewable checkpoints in the task plan or todo list. End each
+entry with its intended commit subject, for example `Add echo overlay ->
+commit "feat(scaffold): add echo framework overlay"`. Approving the plan
+approves its checkpoint commits. A simple change with one checkpoint needs
+only one commit.
+
+**Size each checkpoint** as the smallest logical change that builds and passes
+its own checks: one overlay, one CLI flag with its tests, one documentation
+update. Keep required tests and documentation with the change they cover. If a
+commit subject needs "and" to join separate concerns, split it.
+
+For each checkpoint, in order:
 
 1. Implement one logical change with its required tests and documentation.
-2. Run the relevant checks and fix any failures.
-3. Review and stage only files or hunks for that checkpoint. Exclude
-   pre-existing and unrelated worktree changes.
-4. Commit immediately after the checks pass, before starting the next
-   checkpoint. Do not wait until the parent task, feature, or phase is complete.
+2. Run the focused checks and fix any failures: `go test` for the touched
+   packages, plus a generated project for the affected selection when overlays
+   or rendered files change. For documentation-only changes, review the diff,
+   verify links and paths, and run `git diff --check`. Do not hold a commit
+   back for the full gate; run `make check` at the end and commit any fixes it
+   requires separately.
+3. Stage only that checkpoint's files or hunks with `git add <paths>` or
+   `git add -p`. Never use `git add -A` or `git add .` over pre-existing or
+   unrelated worktree changes.
+4. Run `git commit` now. Do not start the next checkpoint while the current one
+   is uncommitted, and do not wait until the parent task is complete.
+
+**A checkpoint is not done until it is committed.** Do not mark work complete
+or send a final reply while any of your own changes are uncommitted. Before the
+final reply, confirm with `git status` and list the commits you created.
+
+Avoid these failure modes:
+
+- Batching several checkpoints into one commit at the end of the task.
+- Amending an earlier checkpoint to fold in later work; make a new commit.
+- Bypassing a failing hook with `--no-verify`; fix the problem and commit
+  again.
 
 Update the matching task checkbox or status only in the commit that completes
 that task.
 
-## Verification
+### Pull requests
 
-Review the diff and run `git diff --check` for documentation changes. Run
-`make check` for generator or embedded-template changes.
+State the user-visible result, list the commands run, and link relevant
+issues. Call out changes to CLI flags, defaults, the embedded template
+version, generated file layout, or CI matrices.
+
+## Documentation maintenance
+
+Update [README.md](README.md) in the same change whenever CLI commands, flags,
+choices, defaults, module resolution, generation behavior, template
+maintenance, or verification change. Never defer it to a follow-up.
+
+## Engineering rules
+
+- Choose the simplest implementation that fully meets the current
+  requirements. Avoid speculative abstractions, options, and indirection.
+- Prefer the standard library and dependencies already in the project. Check a
+  library's documentation before assuming it lacks a capability; vet any new
+  dependency for maintenance, license, and API stability.
+- Keep units small and focused, return errors early with context
+  (`fmt.Errorf("...: %w", err)`), and keep tests deterministic and
+  table-driven.
+- Make decisions for the long term. Do not accept a stopgap that is meant to
+  be replaced later.
+
+## Security
+
+Never commit `.env` files, credentials, tokens, or local editor artifacts.
+Generated `.env.example` files must contain only development placeholders, and
+generated Compose files must require real secrets from `.env` rather than
+defaulting them.
