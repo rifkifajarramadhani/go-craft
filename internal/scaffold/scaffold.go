@@ -286,9 +286,6 @@ func configureGoMod(destination string, options Options) error {
 	if err := os.WriteFile(path, formatted, 0o644); err != nil {
 		return fmt.Errorf("write generated go.mod: %w", err)
 	}
-	if err := os.Remove(filepath.Join(destination, "go.sum")); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("remove template checksums before tidy: %w", err)
-	}
 
 	return nil
 }
@@ -491,7 +488,7 @@ func copyTree(root, destination string, options Options) error {
 			return err
 		}
 
-		if relative == ".remove" || relative == ".keep" || strings.HasPrefix(relative, ".craft") || ignored(relative) {
+		if relative == ".remove" || relative == ".keep" || ignored(relative) {
 			if entry.IsDir() {
 				return fs.SkipDir
 			}
