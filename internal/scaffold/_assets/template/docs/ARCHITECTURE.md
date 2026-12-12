@@ -3,17 +3,20 @@
 The application uses domain-first Clean Architecture. Source dependencies point
 from commands and adapters toward core capabilities.
 
+Only the adapters selected at generation time exist. `.go-craft.json` records
+the selection; package names below that depend on it are marked as optional.
+
 ## Package Map
 
-- `cmd/app` is a single multi-command binary owning process lifecycle and wiring dependencies. Each role is a subcommand: `serve` (HTTP API), `worker` (queue), `scheduler` (schedule ticker), `all` (all three in one process, sharing config, DB pool, and dispatcher), plus the `queue` and `schedule` operator CLIs. Deploy one subcommand per service to scale independently, or run `all` for small single-process deployments.
+- `cmd/app` is a single multi-command binary owning process lifecycle and wiring dependencies. Each role is a subcommand: `serve` (HTTP API) always; `worker`, `all` (every role in one process, sharing config, DB pool, and dispatcher), and the `queue` operator CLI when a queue is selected; `scheduler` (schedule ticker) and the `schedule` operator CLI when the scheduler is enabled. Deploy one subcommand per service to scale independently, or run `all` for small single-process deployments.
 - `internal/auth` owns authentication rules, refresh tokens, and required ports.
 - `internal/user` owns the user entity, CRUD rules, and required ports.
-- `internal/mail`, `internal/queue`, and `internal/scheduler` own framework-neutral capabilities.
-- `internal/adapter/http` translates Fiber requests and responses.
-- `internal/adapter/<driver>` (e.g. `mysql`) owns the database connection, migrations, and shared driver helpers.
-- `internal/adapter/<driver>/<domain>` (e.g. `mysql/identity`) implements core persistence ports with per-entity models and repositories.
-- `internal/adapter/jwt`, `password`, `smtp`, `queue`, and `cron` implement other core ports.
-- `internal/adapter/jobs` translates durable jobs into core service calls.
+- `internal/mail`, `internal/queue` (optional), and `internal/scheduler` (optional) own framework-neutral capabilities.
+- HTTP: Fiber projects use `internal/adapter/http` (handlers, middleware, router, DTOs). Other frameworks keep DTOs in `internal/adapter/http/dto` and translate requests through the framework-neutral `internal/adapter/httpapi` behind a framework-specific `internal/adapter/httpserver`.
+- `internal/adapter/<driver>` (`mysql`, `postgres`, or `sqlite`) owns the database connection, migrations, and shared driver helpers.
+- `internal/adapter/<driver>/<domain>` (e.g. `<driver>/identity`) implements core persistence ports with per-entity models and repositories.
+- `internal/adapter/jwt`, `password`, `smtp`, and `logging`, plus the optional `queue`, `cron`, and `elasticsearch`, implement other core ports.
+- `internal/adapter/jobs` (with a queue) translates durable jobs into core service calls; without a queue, `internal/adapter/notify` sends verification mail directly.
 - `internal/bootstrap` assembles reusable adapter groups without owning process resources.
 - `internal/config` loads and normalizes application configuration.
 
@@ -65,11 +68,11 @@ Swapping drivers (e.g. `mysql` to `postgres`) means adding `internal/adapter/<ne
 3. Add migrations under the driver root (`internal/adapter/<driver>/migrations/`).
 4. Register the repository constructor in `internal/bootstrap`.
 
-Example: users and auth persistence live in `internal/adapter/mysql/identity`; a future `order` domain would add `internal/order` and `internal/adapter/mysql/order`.
+Example: users and auth persistence live in `internal/adapter/<driver>/identity`; a future `order` domain would add `internal/order` and `internal/adapter/<driver>/order`.
 
 ## Testing
 
 - Core packages use deterministic fakes and table-driven tests.
 - Adapters test translation, error mapping, cancellation, and resource handling.
-- MySQL and queue behavior use integration tests under driver domain subpackages (e.g. `internal/adapter/mysql/identity`).
+- Database, queue, and search behavior use integration tests that skip unless their DSN or URL environment variable is set (for example `USER_TEST_MYSQL_DSN`, `QUEUE_TEST_POSTGRES_DSN`, or `ELASTICSEARCH_TEST_URL`). `.github/workflows/quality.yml` runs the ones for this project's selection.
 - Commands remain thin and are validated through builds and smoke tests.
