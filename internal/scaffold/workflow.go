@@ -125,7 +125,7 @@ const mysqlQueueIntegrationStep = `      - run: go test ./internal/adapter/queue
 const postgresIntegrationServices = `    runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:18-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: test-password
