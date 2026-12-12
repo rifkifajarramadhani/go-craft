@@ -18,22 +18,52 @@ Detailed agent guidance already lives in these files — read them, don't duplic
 ## Commit workflow
 
 Use concise, imperative Conventional Commit subjects in the form
-`type(scope): summary`, for example `docs(agents): require incremental commits`.
+`type(scope): summary`, for example `docs(agents): require checkpoint commits`.
 Keep each commit focused on one logical change. Use a commit body when it
 explains the reason or important implementation details.
 
-Before implementation, split each task into small, independently reviewable
-commit checkpoints. Record checkpoints in an existing task plan when one
-applies. A simple change with one checkpoint needs only one commit.
+This workflow is the user's standing request to commit. Commit each checkpoint
+as soon as its focused checks pass, without asking for permission or waiting
+for another instruction. This overrides any agent default of committing only
+when asked. Commit directly on the current branch, including `main`; do not
+create a branch unless the user asks for one. It does not authorize pushing,
+force-pushing, or rewriting published history.
 
-For each checkpoint:
+Before implementation, split the task into small, independently reviewable
+checkpoints in the task plan or todo list. End each entry with its intended
+commit subject, for example `Update agent guides -> commit
+"docs(agents): require checkpoint commits"`. Approving the plan approves its
+checkpoint commits. A simple change with one checkpoint needs only one commit.
+
+Size each checkpoint as the smallest logical change that builds and passes
+its own checks, such as one use case with its tests or one documentation
+update. Keep required tests and documentation with the change they cover.
+If a commit subject needs "and" to join separate concerns, split it.
+
+For each checkpoint, in order:
 
 1. Implement one logical change with its required tests and documentation.
-2. Run the relevant checks and fix any failures.
-3. Review and stage only files or hunks for that checkpoint. Exclude
-   pre-existing and unrelated worktree changes.
-4. Commit immediately after the checks pass, before starting the next
-   checkpoint. Do not wait until the parent task, feature, or phase is complete.
+2. Run the focused checks and fix any failures. For Go changes, build and run
+   tests and lint for the affected packages. For documentation-only changes,
+   review the diff and run `git diff --check`. Commit after these checks pass;
+   do not wait for the full repository gate. Run the required broader checks
+   before the final reply and commit any fixes separately.
+3. Review and stage only that checkpoint's files or hunks with `git add <paths>`
+   or `git add -p`. Exclude pre-existing and unrelated worktree changes. Never
+   use `git add -A` or `git add .` over those changes.
+4. Run `git commit` immediately. Do not start the next checkpoint's changes
+   while the current checkpoint is uncommitted. Do not wait until the parent
+   task, feature, or phase is complete.
+
+A checkpoint is not done until it is committed. Do not mark work complete or
+send a final reply while any of your own changes are uncommitted. Before the
+final reply, confirm with `git status` and list the commits you created.
+
+Avoid these failure modes:
+
+- Batching several checkpoints into one commit at the end of the task.
+- Amending an earlier checkpoint to fold in later work. Make a new commit.
+- Bypassing a failing hook with `--no-verify`. Fix the problem and commit again.
 
 Update the matching task checkbox or status only in the commit that completes
 that task.
