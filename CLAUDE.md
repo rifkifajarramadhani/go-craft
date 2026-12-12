@@ -3,8 +3,8 @@
 This file provides guidance for Claude Code when working in this repository.
 
 `go-craft` is an offline generator for Clean Architecture Go services. It
-embeds a snapshot of the `golang-clean-architecture` Template Source and emits
-only the adapters a user selects.
+maintains its embedded base template and adapter overlays directly in-repo and
+emits only the adapters a user selects.
 
 Read these before substantial work; do not duplicate them here:
 
@@ -32,12 +32,14 @@ Read these before substantial work; do not duplicate them here:
 - Every valid adapter combination must generate, build, and pass its tests.
   When a template file or choice changes, update the affected overlay
   `.remove` lists and the renderers in `internal/scaffold/project_files.go`.
-- `make update-template` replaces the embedded snapshot wholesale. Mirror
-  direct snapshot edits in the Template Source, or explain the divergence in
-  the commit body.
+- `internal/scaffold/_assets/template` and `internal/scaffold/_assets/overlays`
+  are maintained directly in this repository using `__GO_CRAFT_MODULE__` and
+  `__GO_CRAFT_PROJECT__` placeholders. Do not introduce hardcoded external
+  repository references or files that `project_files.go` / `configureCommands`
+  overwrite.
 - The starter guides under `internal/scaffold/_assets/template/` ship to every
   Generated Project. Keep them accurate for any selection, and keep their
-  commit workflow aligned with [AGENTS.md](AGENTS.md) and the Template Source.
+  commit workflow aligned with [AGENTS.md](AGENTS.md).
 - Update [README.md](README.md) in the same change when CLI behavior, options,
   defaults, or template maintenance change.
 

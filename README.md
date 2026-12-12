@@ -1,6 +1,6 @@
 # go-craft
 
-`go-craft` is an offline, composable generator for clean-architecture Go services. It embeds a versioned starter and emits only the selected HTTP, database, queue, search, and scheduler adapters.
+`go-craft` is an offline, composable generator for clean-architecture Go services. It embeds its base template and adapter overlays directly in the binary and emits only the selected HTTP, database, queue, search, and scheduler adapters.
 
 ## Install
 
@@ -46,7 +46,7 @@ Each project also gets a GitHub Actions `quality` workflow: unit, race, vet, lin
 
 ## Template maintenance
 
-In the starter repository, `make template-pack` produces a deterministic, versioned tarball and SHA-256 file. In this repository, `make update-template` verifies that checksum before replacing the embedded snapshot. `go-craft new` performs no template downloads.
+`go-craft` owns and maintains its embedded base template (`internal/scaffold/_assets/template`) and composable adapter overlays (`internal/scaffold/_assets/overlays`) directly in this repository, so `go-craft new` performs no template downloads.
 
 ### Elasticsearch 9.x migration
 

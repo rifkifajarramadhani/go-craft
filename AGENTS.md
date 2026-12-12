@@ -1,19 +1,17 @@
 # Repository guidelines
 
 `go-craft` is an offline, composable generator for Clean Architecture Go
-services. It embeds a versioned snapshot of the `golang-clean-architecture`
-Template Source and emits a Generated Project that contains only the selected
+services. It maintains its own embedded base template and composable adapter
+overlays in-repo and emits a Generated Project that contains only the selected
 HTTP framework, database, queue, search, and scheduler adapters.
 
 Use these documents as the sources of truth:
 
-- [README.md](README.md): install, CLI options, module resolution, template
-  maintenance, planned dependency migrations, and verification.
+- [README.md](README.md): install, CLI options, module resolution, embedded
+  template ownership, planned dependency migrations, and verification.
 - The [starter AGENTS.md](internal/scaffold/_assets/template/AGENTS.md) and
   [starter CLAUDE.md](internal/scaffold/_assets/template/CLAUDE.md): the agent
   guides that ship to every Generated Project.
-- `../golang-clean-architecture`: the Template Source. Its own guides define
-  the canonical starter conventions, including the commit workflow.
 
 Keep this file as the canonical engineering guide for the generator. Update it
 in the same change when repository structure, commands, or generator
@@ -26,12 +24,16 @@ invariants change, so agent guidance does not drift.
   parsing, and the interactive wizard.
 - `internal/configstore`: persisted user settings such as `github-owner`.
 - `internal/scaffold`: generation. `scaffold.go` validates options, copies the
-  embedded template into a staging directory, applies overlays, rewrites the
-  module path, formats source, and runs `go mod tidy`. `project_files.go`
-  renders the selection-specific `.env.example`, `Makefile`, `Dockerfile`,
-  `docker-compose.yml`, `configs/config.yaml`, and `README.md`.
-- `internal/scaffold/_assets/template`: the embedded Template Source snapshot.
-  Its `go.mod` is stored as `go.mod.tmpl`.
+  embedded template into a staging directory, applies overlays, substitutes
+  `__GO_CRAFT_MODULE__` and `__GO_CRAFT_PROJECT__` placeholders, generates
+  `cmd/app/main.go`, formats source, and runs `go mod tidy`. `project_files.go`
+  and `workflow.go` render the selection-specific `.env.example`, `Makefile`,
+  `Dockerfile`, `docker-compose.yml`, `configs/config.yaml`, `README.md`, and
+  `.github/workflows/quality.yml`.
+- `internal/scaffold/_assets/template`: the embedded base template owned
+  directly by this repository. Its `go.mod` is stored as `go.mod.tmpl`. Use
+  `__GO_CRAFT_MODULE__` for intra-module imports and `__GO_CRAFT_PROJECT__` for
+  project-name defaults.
 - `internal/scaffold/_assets/overlays/<axis>/<choice>`: files layered over the
   template for one selection. An overlay's `.remove` file lists template paths
   to delete; `.keep` marks an overlay that adds nothing.
@@ -45,7 +47,6 @@ make build             # go build ./cmd/go-craft
 make test              # go test ./... (includes the full generation matrix)
 make vet               # go vet ./...
 make check             # test + vet; the gate for generator or template changes
-make update-template   # replace the embedded snapshot from a verified tarball
 go run ./cmd/go-craft new demo --directory="$(mktemp -d)" --no-interaction
 ```
 
@@ -74,18 +75,18 @@ run `go test ./...` and `go vet ./...` inside the Generated Project.
 
 ## Template maintenance
 
-`make update-template` verifies the Template Source tarball checksum and
-replaces `internal/scaffold/_assets/template` wholesale. Any edit made directly
-to the embedded snapshot is lost at the next update unless the same change
-lands in the Template Source. When you edit the snapshot here, make the
-matching change in the Template Source, or say in the commit body why the
-snapshot intentionally differs.
+`internal/scaffold/_assets/template` is owned and maintained directly in this
+repository—there is no external template-archive sync. Do not add files to the
+base template that `configureProjectFiles`, `configureCommands`, or
+`configureGoMod` overwrite or delete (such as `Makefile`, `README.md`,
+`go.sum`, `cmd/app/main.go`, or `.github/workflows/quality.yml`), and always
+use `__GO_CRAFT_MODULE__` and `__GO_CRAFT_PROJECT__` rather than hardcoding a
+repository name.
 
-The starter guides describe every Generated Project, not the Template Source's
-Runnable Default. Keep them accurate for any selection: name only commands the
-rendered `Makefile` provides, and point to the generated `README.md` for the
-chosen adapters. Keep their commit workflow aligned with this guide and with
-the Template Source.
+The starter guides describe every Generated Project, regardless of adapter
+selection. Keep them accurate for any selection: name only commands the
+rendered `Makefile` provides, point to the generated `README.md` for the
+chosen adapters, and keep their commit workflow aligned with this guide.
 
 ## Commit workflow
 
@@ -148,8 +149,8 @@ that task.
 ### Pull requests
 
 State the user-visible result, list the commands run, and link relevant
-issues. Call out changes to CLI flags, defaults, the embedded template
-version, generated file layout, or CI matrices.
+issues. Call out changes to CLI flags, defaults, generator version, generated
+file layout, or CI matrices.
 
 ## Documentation maintenance
 
