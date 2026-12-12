@@ -143,6 +143,12 @@ func assertSelection(t *testing.T, destination string, options Options) {
 	}
 
 	metadata := readGenerated(t, destination, ".go-craft.json")
+	if !strings.Contains(metadata, `"generator_version": "`+GeneratorVersion+`"`) {
+		t.Errorf("metadata does not contain generator_version %q", GeneratorVersion)
+	}
+	if strings.Contains(metadata, `"template_version"`) {
+		t.Errorf("metadata still contains legacy template_version field: %s", metadata)
+	}
 	if strings.Contains(metadata, `"search": "`+options.Search+`"`) == false {
 		t.Errorf("metadata does not contain search selection %q", options.Search)
 	}

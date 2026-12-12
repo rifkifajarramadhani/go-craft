@@ -19,10 +19,7 @@ import (
 	"golang.org/x/mod/module"
 )
 
-const (
-	TemplateVersion  = "0.2.0"
-	GeneratorVersion = "0.2.0"
-)
+const GeneratorVersion = "0.2.0"
 
 var projectPattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 
@@ -41,7 +38,6 @@ type Options struct {
 type Metadata struct {
 	SchemaVersion    int    `json:"schema_version"`
 	GeneratorVersion string `json:"generator_version"`
-	TemplateVersion  string `json:"template_version"`
 	Module           string `json:"module"`
 	Framework        string `json:"framework"`
 	Database         string `json:"database"`
@@ -187,7 +183,7 @@ func materialize(destination string, options Options) error {
 	}
 
 	metadata := Metadata{
-		SchemaVersion: 1, GeneratorVersion: GeneratorVersion, TemplateVersion: TemplateVersion,
+		SchemaVersion: 1, GeneratorVersion: GeneratorVersion,
 		Module: options.Module, Framework: options.Framework, Database: options.Database,
 		Queue: options.Queue, Search: options.Search, Scheduler: options.Scheduler,
 	}

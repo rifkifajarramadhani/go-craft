@@ -34,11 +34,11 @@ func NewRootCommand() *cobra.Command {
 func versionCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "version",
-		Short: "Print generator and template versions",
+		Short: "Print generator version",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			_, err := fmt.Fprintf(cmd.OutOrStdout(), "go-craft %s (template %s, %s/%s)\n",
-				scaffold.GeneratorVersion, scaffold.TemplateVersion, runtime.GOOS, runtime.GOARCH)
+			_, err := fmt.Fprintf(cmd.OutOrStdout(), "go-craft %s (%s/%s)\n",
+				scaffold.GeneratorVersion, runtime.GOOS, runtime.GOARCH)
 
 			return err
 		},
