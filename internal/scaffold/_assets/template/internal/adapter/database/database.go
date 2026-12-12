@@ -8,8 +8,8 @@ import (
 	"time"
 
 	mysqldriver "github.com/go-sql-driver/mysql"
-	mysqladapter "github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/mysql"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/config"
+	mysqladapter "__GO_CRAFT_MODULE__/internal/adapter/mysql"
+	"__GO_CRAFT_MODULE__/internal/config"
 	"gorm.io/gorm"
 )
 

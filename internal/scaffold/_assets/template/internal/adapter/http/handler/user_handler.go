@@ -6,8 +6,8 @@ import (
 	"strconv"
 
 	"github.com/gofiber/fiber/v3"
-	dto "github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/http/dto/user"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/user"
+	dto "__GO_CRAFT_MODULE__/internal/adapter/http/dto/user"
+	"__GO_CRAFT_MODULE__/internal/user"
 )
 
 type UserService interface {

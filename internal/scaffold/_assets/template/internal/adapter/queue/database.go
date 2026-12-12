@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	appclock "github.com/rifkifajarramadhani/golang-clean-architecture/internal/clock"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/config"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/queue"
+	appclock "__GO_CRAFT_MODULE__/internal/clock"
+	"__GO_CRAFT_MODULE__/internal/config"
+	"__GO_CRAFT_MODULE__/internal/queue"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

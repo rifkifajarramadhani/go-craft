@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/config"
+	"__GO_CRAFT_MODULE__/internal/config"
 )
 
 type Logger struct {

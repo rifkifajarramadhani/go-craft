@@ -8,8 +8,8 @@ import (
 
 	gomail "github.com/wneessen/go-mail"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/config"
-	appmail "github.com/rifkifajarramadhani/golang-clean-architecture/internal/mail"
+	"__GO_CRAFT_MODULE__/internal/config"
+	appmail "__GO_CRAFT_MODULE__/internal/mail"
 )
 
 type Transport struct {

@@ -22,7 +22,6 @@ import (
 const (
 	TemplateVersion  = "0.2.0"
 	GeneratorVersion = "0.2.0"
-	baseModule       = "github.com/rifkifajarramadhani/golang-clean-architecture"
 )
 
 var projectPattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
@@ -532,7 +531,6 @@ func render(data []byte, options Options) []byte {
 	}
 
 	value := string(data)
-	value = strings.ReplaceAll(value, baseModule, options.Module)
 	value = strings.ReplaceAll(value, "__GO_CRAFT_MODULE__", options.Module)
 	value = strings.ReplaceAll(value, "__GO_CRAFT_PROJECT__", options.Name)
 

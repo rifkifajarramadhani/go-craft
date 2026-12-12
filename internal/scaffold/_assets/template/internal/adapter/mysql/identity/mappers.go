@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	mysqldriver "github.com/go-sql-driver/mysql"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/user"
+	"__GO_CRAFT_MODULE__/internal/user"
 	"gorm.io/gorm"
 )
 

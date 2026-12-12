@@ -5,8 +5,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/auth"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/user"
+	"__GO_CRAFT_MODULE__/internal/auth"
+	"__GO_CRAFT_MODULE__/internal/user"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

@@ -7,9 +7,9 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/auth"
-	appmail "github.com/rifkifajarramadhani/golang-clean-architecture/internal/mail"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/queue"
+	"__GO_CRAFT_MODULE__/internal/auth"
+	appmail "__GO_CRAFT_MODULE__/internal/mail"
+	"__GO_CRAFT_MODULE__/internal/queue"
 )
 
 func RegisterHandlers(registry *queue.HandlerRegistry, maintenance *auth.MaintenanceService, mailTransport appmail.Transport, logger *slog.Logger) error {

@@ -7,8 +7,8 @@ import (
 	"io"
 
 	"github.com/gofiber/fiber/v3"
-	appauth "github.com/rifkifajarramadhani/golang-clean-architecture/internal/auth"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/user"
+	appauth "__GO_CRAFT_MODULE__/internal/auth"
+	"__GO_CRAFT_MODULE__/internal/user"
 )
 
 func bindJSON(c fiber.Ctx, destination any) error {

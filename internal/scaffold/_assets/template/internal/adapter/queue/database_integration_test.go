@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/config"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/queue"
+	"__GO_CRAFT_MODULE__/internal/config"
+	"__GO_CRAFT_MODULE__/internal/queue"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 )

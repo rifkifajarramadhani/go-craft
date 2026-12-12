@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/config"
+	"__GO_CRAFT_MODULE__/internal/config"
 )
 
 type searchReadiness func(context.Context) error

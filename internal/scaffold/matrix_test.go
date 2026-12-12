@@ -158,6 +158,32 @@ func assertSelection(t *testing.T, destination string, options Options) {
 		}
 	}
 
+	configGo := readGenerated(t, destination, "internal/config/config.go")
+	if !strings.Contains(configGo, `auth.Issuer = "`+options.Name+`"`) {
+		t.Errorf("internal/config/config.go does not default auth.Issuer to %q", options.Name)
+	}
+	if !strings.Contains(configGo, `auth.Audience = "`+options.Name+`-api"`) {
+		t.Errorf("internal/config/config.go does not default auth.Audience to %q", options.Name+"-api")
+	}
+
+	golangci := readGenerated(t, destination, ".golangci.yml")
+	if !strings.Contains(golangci, "pkg: "+options.Module+"/internal/adapter") {
+		t.Errorf(".golangci.yml depguard rule does not use generated module %q", options.Module)
+	}
+
+	for name, content := range map[string]string{
+		"go.mod":                    goMod,
+		".golangci.yml":             golangci,
+		"internal/config/config.go": configGo,
+	} {
+		if strings.Contains(content, "golang-clean-architecture") {
+			t.Errorf("%s contains legacy golang-clean-architecture reference", name)
+		}
+		if strings.Contains(content, "__GO_CRAFT_") {
+			t.Errorf("%s contains unresolved placeholder", name)
+		}
+	}
+
 	assertWorkflowTargetsExist(t, destination, options)
 
 	config := readGenerated(t, destination, "configs/config.yaml")
@@ -181,7 +207,7 @@ func assertWorkflowTargetsExist(t *testing.T, destination string, options Option
 
 	workflow := readGenerated(t, destination, ".github/workflows/quality.yml")
 	if strings.Contains(workflow, "architecture-rework") {
-		t.Error("workflow triggers on a Template Source branch")
+		t.Error("workflow triggers on a stale branch")
 	}
 
 	for _, match := range workflowPathPattern.FindAllStringSubmatch(workflow, -1) {

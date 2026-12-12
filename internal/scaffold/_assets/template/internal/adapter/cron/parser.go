@@ -3,7 +3,7 @@ package cron
 import (
 	"time"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/scheduler"
+	"__GO_CRAFT_MODULE__/internal/scheduler"
 	"github.com/robfig/cron/v3"
 )
 

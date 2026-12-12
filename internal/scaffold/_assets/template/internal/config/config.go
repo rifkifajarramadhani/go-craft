@@ -13,7 +13,7 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/spf13/viper"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/user"
+	"__GO_CRAFT_MODULE__/internal/user"
 )
 
 const (
@@ -249,12 +249,12 @@ func normalizeAuthConfig(app *AppConfig, auth *AuthConfig) error {
 
 	auth.Issuer = strings.TrimSpace(auth.Issuer)
 	if auth.Issuer == "" {
-		auth.Issuer = "golang-clean-architecture"
+		auth.Issuer = "__GO_CRAFT_PROJECT__"
 	}
 
 	auth.Audience = strings.TrimSpace(auth.Audience)
 	if auth.Audience == "" {
-		auth.Audience = "golang-clean-architecture-api"
+		auth.Audience = "__GO_CRAFT_PROJECT__-api"
 	}
 
 	if auth.VerificationTTLHours <= 0 {

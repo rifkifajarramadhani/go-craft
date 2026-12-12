@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/database"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/jobs"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/bootstrap"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/config"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/queue"
+	"__GO_CRAFT_MODULE__/internal/adapter/database"
+	"__GO_CRAFT_MODULE__/internal/adapter/jobs"
+	"__GO_CRAFT_MODULE__/internal/bootstrap"
+	"__GO_CRAFT_MODULE__/internal/config"
+	"__GO_CRAFT_MODULE__/internal/queue"
 	"github.com/spf13/cobra"
 	"gorm.io/gorm"
 )

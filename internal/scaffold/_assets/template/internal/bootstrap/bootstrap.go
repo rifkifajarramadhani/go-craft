@@ -6,14 +6,14 @@ import (
 	"time"
 
 	"github.com/hibiken/asynq"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/cron"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/jobs"
-	queueinfra "github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/queue"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/smtp"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/auth"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/config"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/queue"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/scheduler"
+	"__GO_CRAFT_MODULE__/internal/adapter/cron"
+	"__GO_CRAFT_MODULE__/internal/adapter/jobs"
+	queueinfra "__GO_CRAFT_MODULE__/internal/adapter/queue"
+	"__GO_CRAFT_MODULE__/internal/adapter/smtp"
+	"__GO_CRAFT_MODULE__/internal/auth"
+	"__GO_CRAFT_MODULE__/internal/config"
+	"__GO_CRAFT_MODULE__/internal/queue"
+	"__GO_CRAFT_MODULE__/internal/scheduler"
 	"gorm.io/gorm"
 )
 

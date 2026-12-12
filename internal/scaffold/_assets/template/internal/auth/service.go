@@ -10,8 +10,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/clock"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/user"
+	"__GO_CRAFT_MODULE__/internal/clock"
+	"__GO_CRAFT_MODULE__/internal/user"
 )
 
 type UserStore interface {

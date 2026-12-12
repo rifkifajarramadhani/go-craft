@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"github.com/gofiber/fiber/v3"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/auth"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/user"
+	"__GO_CRAFT_MODULE__/internal/auth"
+	"__GO_CRAFT_MODULE__/internal/user"
 )
 
 type AccessTokenValidator interface {

@@ -7,8 +7,8 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/limiter"
 	"github.com/google/uuid"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/http/handler"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/http/middleware"
+	"__GO_CRAFT_MODULE__/internal/adapter/http/handler"
+	"__GO_CRAFT_MODULE__/internal/adapter/http/middleware"
 )
 
 func Setup(app *fiber.App, users handler.UserService, auth handler.AuthService, tokens middleware.AccessTokenValidator, logger *slog.Logger) {

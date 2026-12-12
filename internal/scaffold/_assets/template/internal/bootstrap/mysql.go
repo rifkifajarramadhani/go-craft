@@ -1,7 +1,7 @@
 package bootstrap
 
 import (
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/mysql/identity"
+	"__GO_CRAFT_MODULE__/internal/adapter/mysql/identity"
 	"gorm.io/gorm"
 )
 

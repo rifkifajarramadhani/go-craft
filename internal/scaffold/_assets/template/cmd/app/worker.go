@@ -6,10 +6,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/database"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/logging"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/bootstrap"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/config"
+	"__GO_CRAFT_MODULE__/internal/adapter/database"
+	"__GO_CRAFT_MODULE__/internal/adapter/logging"
+	"__GO_CRAFT_MODULE__/internal/bootstrap"
+	"__GO_CRAFT_MODULE__/internal/config"
 	"github.com/spf13/cobra"
 	"gorm.io/gorm"
 )

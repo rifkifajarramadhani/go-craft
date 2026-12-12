@@ -33,11 +33,11 @@ linters:
             - internal/queue/**/*.go
             - internal/scheduler/**/*.go
           deny:
-            - pkg: github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter
+            - pkg: __GO_CRAFT_MODULE__/internal/adapter
               desc: core packages must not import adapters
-            - pkg: github.com/rifkifajarramadhani/golang-clean-architecture/internal/bootstrap
+            - pkg: __GO_CRAFT_MODULE__/internal/bootstrap
               desc: core packages must not import bootstrap wiring
-            - pkg: github.com/rifkifajarramadhani/golang-clean-architecture/internal/config
+            - pkg: __GO_CRAFT_MODULE__/internal/config
               desc: core packages must not import application configuration
     revive:
       rules:

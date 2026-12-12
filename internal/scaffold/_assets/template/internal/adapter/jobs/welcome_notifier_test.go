@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"testing"
 
-	appmail "github.com/rifkifajarramadhani/golang-clean-architecture/internal/mail"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/user"
+	appmail "__GO_CRAFT_MODULE__/internal/mail"
+	"__GO_CRAFT_MODULE__/internal/user"
 )
 
 type failingMailDispatcher struct{}

@@ -6,9 +6,9 @@ import (
 	"log/slog"
 
 	"github.com/gofiber/fiber/v3"
-	dto "github.com/rifkifajarramadhani/golang-clean-architecture/internal/adapter/http/dto/auth"
-	appauth "github.com/rifkifajarramadhani/golang-clean-architecture/internal/auth"
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/user"
+	dto "__GO_CRAFT_MODULE__/internal/adapter/http/dto/auth"
+	appauth "__GO_CRAFT_MODULE__/internal/auth"
+	"__GO_CRAFT_MODULE__/internal/user"
 )
 
 type AuthService interface {

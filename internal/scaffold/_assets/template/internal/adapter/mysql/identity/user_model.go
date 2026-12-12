@@ -3,7 +3,7 @@ package identity
 import (
 	"time"
 
-	"github.com/rifkifajarramadhani/golang-clean-architecture/internal/user"
+	"__GO_CRAFT_MODULE__/internal/user"
 )
 
 type userModel struct {
