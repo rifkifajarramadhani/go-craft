@@ -140,7 +140,7 @@ WORKDIR /app
 COPY . .
 CMD ["air", "-c", ".air.toml"]
 
-FROM alpine:3.22 AS production
+FROM alpine:3.25 AS production
 RUN apk add --no-cache ca-certificates tzdata && \
     addgroup -S app && adduser -S -G app app && \
     mkdir -p /app/data && chown -R app:app /app
