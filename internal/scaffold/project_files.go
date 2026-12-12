@@ -134,8 +134,8 @@ COPY . .
 RUN mkdir -p /out && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app ./cmd/app
 
 FROM build AS development
-RUN go install github.com/air-verse/air@v1.65.3 && \
-    go install -tags %s github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.1
+RUN go install github.com/air-verse/air@v1.67.5 && \
+    go install -tags %s github.com/golang-migrate/migrate/v4/cmd/migrate@v4.20.1
 WORKDIR /app
 COPY . .
 CMD ["air", "-c", ".air.toml"]
@@ -314,7 +314,7 @@ services:
         condition: service_healthy
 
 %s%s%s%s%s  mailpit:
-    image: axllent/mailpit:v1.27.8
+    image: axllent/mailpit:v1.35.0
     ports:
       - "1025:1025"
       - "8025:8025"

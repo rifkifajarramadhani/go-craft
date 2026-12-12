@@ -51,7 +51,7 @@ jobs:
         run: go test ./...
       - working-directory: ${{ runner.temp }}/generated
         run: go vet ./...
-      - run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+      - run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
       - working-directory: ${{ runner.temp }}/generated
         run: govulncheck ./...
 
@@ -137,7 +137,7 @@ jobs:
           --database=postgres
           --queue=database
           --no-interaction
-      - run: go install -tags 'mysql postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.1
+      - run: go install -tags 'mysql postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@v4.20.1
       - run: migrate -database 'mysql://root:test-password@tcp(localhost:3306)/db_name' -path '${{ runner.temp }}/mysql-project/internal/adapter/mysql/migrations' up
       - run: migrate -database 'postgres://postgres:test-password@localhost:5432/db_name?sslmode=disable' -path '${{ runner.temp }}/postgres-project/internal/adapter/postgres/migrations' up
       - working-directory: ${{ runner.temp }}/mysql-project

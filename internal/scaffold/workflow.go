@@ -48,7 +48,7 @@ permissions:
 
 env:
   GO_VERSION: "1.27.5"
-  GOLANGCI_LINT_VERSION: v2.14.0
+  GOLANGCI_LINT_VERSION: v2.16.0
 
 jobs:
   test:
@@ -83,7 +83,7 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
-      - run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+      - run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
       - run: govulncheck ./...
 
 `
@@ -110,7 +110,7 @@ const mysqlIntegrationServices = `    runs-on: ubuntu-latest
           --health-interval 5s --health-timeout 5s --health-retries 20
 `
 
-const mysqlIntegrationSteps = integrationSetupSteps + `      - run: go install -tags mysql github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.1
+const mysqlIntegrationSteps = integrationSetupSteps + `      - run: go install -tags mysql github.com/golang-migrate/migrate/v4/cmd/migrate@v4.20.1
       - run: migrate -database 'mysql://root:test-password@tcp(localhost:3306)/db_name' -path internal/adapter/mysql/migrations up
       - run: go test ./internal/adapter/mysql/identity -run UserSecurity -count=1
         env:
@@ -137,7 +137,7 @@ const postgresIntegrationServices = `    runs-on: ubuntu-latest
           --health-interval 5s --health-timeout 5s --health-retries 20
 `
 
-const postgresQueueIntegrationSteps = integrationSetupSteps + `      - run: go install -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.1
+const postgresQueueIntegrationSteps = integrationSetupSteps + `      - run: go install -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.20.1
       - run: migrate -database 'postgres://postgres:test-password@localhost:5432/db_name?sslmode=disable' -path internal/adapter/postgres/migrations up
       - run: go test ./internal/adapter/queue -run PostgresDatabaseQueue -count=1
         env:
